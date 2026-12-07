@@ -15,7 +15,7 @@ ManagementProduct/
 │   ├── README.md                   # Backend documentation and API reference
 │   └── package.json
 │
-└── Frontend-Product Management/    # Next.js 16 + React 19 + MUI + Redux Toolkit Web App
+└── Frontend-Product-Management/    # Next.js 16 + React 19 + MUI + Redux Toolkit Web App
     ├── src/                        # App Router pages, auth layout, services, Redux store
     ├── .env.example                # Frontend environment template
     ├── README.md                   # Frontend running and integration guide
@@ -53,7 +53,7 @@ npm run dev
 ### 3. Start Frontend Web App (Port 3000)
 Open a new terminal window:
 ```powershell
-cd "Frontend-Product Management"
+cd "Frontend-Product-Management"
 
 # Install dependencies (first time only)
 npm install

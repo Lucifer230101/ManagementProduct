@@ -32,7 +32,7 @@ Ensure you have installed:
 
 ## 3. Environment Configuration
 
-Create a `.env.local` file inside the `Frontend-Product Management` directory (a template is provided in `.env.example`):
+Create a `.env.local` file inside the `Frontend-Product-Management` directory (a template is provided in `.env.example`):
 
 ```bash
 cp .env.example .env.local
@@ -51,7 +51,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ## 4. How to Run the Frontend
 
 ### Step 1: Install Dependencies
-Open a terminal in the `Frontend-Product Management` directory and run:
+Open a terminal in the `Frontend-Product-Management` directory and run:
 
 ```bash
 npm install

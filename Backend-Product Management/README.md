@@ -192,7 +192,7 @@ npm run typecheck
 ---
 
 ## Frontend Integration
-In `Frontend-Product Management/frontend-product-management`, set `.env.local`:
+In `Frontend-Product-Management`, set `.env.local`:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
