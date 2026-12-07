@@ -6,6 +6,6 @@ export const pool = new Pool({
   ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: true } : undefined,
   max: 10,
   idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000
+  connectionTimeoutMillis: 20_000
 });
 pool.on('error', (error) => console.error('Unexpected PostgreSQL pool error', error));
