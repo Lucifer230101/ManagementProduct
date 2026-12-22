@@ -20,6 +20,11 @@ import {
   Settings as SettingsIcon,
   History as AuditIcon,
   Store as StoreIcon,
+  ReceiptLong as BillingIcon,
+  Description as InvoicesIcon,
+  ShoppingBag as ProductsIcon,
+  Category as CategoriesIcon,
+  PersonPin as CustomersIcon,
 } from '@mui/icons-material';
 
 import { authService, AuthUser } from '@/services/api/authService';
@@ -29,6 +34,10 @@ import { employeeService } from '@/services/api/employeeService';
 import { roleService } from '@/services/api/roleService';
 import { moduleService } from '@/services/api/moduleService';
 import { auditService } from '@/services/api/auditService';
+import { productService } from '@/services/productService';
+import { customerService } from '@/services/api/customerService';
+import { billingService } from '@/services/api/billingService';
+import { formatCurrency } from '@/lib/utils';
 import { Shop, AuditLogItem } from '@/types';
 
 export default function DashboardPage() {
@@ -40,6 +49,11 @@ export default function DashboardPage() {
     employeeCount: 0,
     roleCount: 0,
     enabledModules: 0,
+    productCount: 0,
+    customerCount: 0,
+    invoiceCount: 0,
+    collectedTotal: 0,
+    pendingDues: 0,
   });
   const [recentAudit, setRecentAudit] = useState<AuditLogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,16 +62,29 @@ export default function DashboardPage() {
     async function loadDashboardData() {
       try {
         setLoading(true);
-        const [meRes, shopRes, usersRes, empRes, rolesRes, modRes, auditRes] =
-          await Promise.allSettled([
-            authService.getMe(),
-            shopService.getCurrentShop(),
-            userService.getUsers({ limit: 1 }),
-            employeeService.getEmployees(),
-            roleService.getRoles(),
-            moduleService.getModules(),
-            auditService.getAuditLogs({ limit: 5 }),
-          ]);
+        const [
+          meRes,
+          shopRes,
+          usersRes,
+          empRes,
+          rolesRes,
+          modRes,
+          auditRes,
+          productsRes,
+          customersRes,
+          invoicesRes,
+        ] = await Promise.allSettled([
+          authService.getMe(),
+          shopService.getCurrentShop(),
+          userService.getUsers({ limit: 1 }),
+          employeeService.getEmployees(),
+          roleService.getRoles(),
+          moduleService.getModules(),
+          auditService.getAuditLogs({ limit: 5 }),
+          productService.getAll(1, 1),
+          customerService.getCustomers(),
+          billingService.getInvoices(),
+        ]);
 
         if (meRes.status === 'fulfilled' && meRes.value?.data) {
           setUser(meRes.value.data);
@@ -73,8 +100,26 @@ export default function DashboardPage() {
           modRes.status === 'fulfilled'
             ? modRes.value.data?.filter((m) => m.isEnabled).length || 0
             : 0;
+        const productCount =
+          productsRes.status === 'fulfilled' ? productsRes.value.total || 0 : 0;
+        const customerCount =
+          customersRes.status === 'fulfilled' ? customersRes.value.length : 0;
+        const invoices = invoicesRes.status === 'fulfilled' ? invoicesRes.value : [];
+        const invoiceCount = invoices.length;
+        const collectedTotal = invoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
+        const pendingDues = invoices.reduce((sum, inv) => sum + inv.balanceDue, 0);
 
-        setStats({ userCount, employeeCount, roleCount, enabledModules });
+        setStats({
+          userCount,
+          employeeCount,
+          roleCount,
+          enabledModules,
+          productCount,
+          customerCount,
+          invoiceCount,
+          collectedTotal,
+          pendingDues,
+        });
 
         if (auditRes.status === 'fulfilled' && auditRes.value.data) {
           setRecentAudit(auditRes.value.data);
@@ -88,6 +133,39 @@ export default function DashboardPage() {
 
     loadDashboardData();
   }, []);
+
+  const phase2QuickLinks = [
+    {
+      title: 'Billing (POS)',
+      desc: 'Create bills, apply item or bill discounts, auto-compute tax, and collect payment',
+      icon: <BillingIcon sx={{ fontSize: 28, color: '#2563eb' }} />,
+      href: '/billing',
+    },
+    {
+      title: 'Invoices & Payments',
+      desc: 'View immutable invoices, print/PDF receipts, and settle partial or unpaid dues',
+      icon: <InvoicesIcon sx={{ fontSize: 28, color: '#059669' }} />,
+      href: '/orders',
+    },
+    {
+      title: 'Products Catalogue',
+      desc: 'Add, search, edit, and price products synced with your shop inventory',
+      icon: <ProductsIcon sx={{ fontSize: 28, color: '#7c3aed' }} />,
+      href: '/products',
+    },
+    {
+      title: 'Product Categories',
+      desc: 'Organize products into categories for quick POS filtering and browsing',
+      icon: <CategoriesIcon sx={{ fontSize: 28, color: '#d97706' }} />,
+      href: '/categories',
+    },
+    {
+      title: 'Customers & Udhaar',
+      desc: 'Maintain customer directory, credit limits, and outstanding balances',
+      icon: <CustomersIcon sx={{ fontSize: 28, color: '#db2777' }} />,
+      href: '/customers',
+    },
+  ];
 
   const quickLinks = [
     {
@@ -173,7 +251,7 @@ export default function DashboardPage() {
 
         <Chip
           icon={<StoreIcon fontSize="small" />}
-          label="Phase 1 Active"
+          label="Phase 2 Billing MVP Active"
           sx={{
             bgcolor: '#dcfce7',
             color: '#166534',
@@ -183,6 +261,84 @@ export default function DashboardPage() {
       </Paper>
 
       {/* Metric Cards Grid */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
+          gap: 2.5,
+          mb: 3,
+        }}
+      >
+        <Card
+          elevation={0}
+          sx={{ borderRadius: 3, border: '1px solid #e2e8f0', bgcolor: '#ffffff' }}
+        >
+          <CardActionArea onClick={() => router.push('/orders')} sx={{ p: 2.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+              COLLECTED SALES ({stats.invoiceCount} BILLS)
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, color: '#0f172a', my: 0.5 }}>
+              {formatCurrency(stats.collectedTotal, shop?.currency || 'INR')}
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#059669', fontWeight: 600 }}>
+              View invoices →
+            </Typography>
+          </CardActionArea>
+        </Card>
+
+        <Card
+          elevation={0}
+          sx={{ borderRadius: 3, border: '1px solid #e2e8f0', bgcolor: '#ffffff' }}
+        >
+          <CardActionArea onClick={() => router.push('/orders')} sx={{ p: 2.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+              PENDING DUES (UDHAAR)
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, color: stats.pendingDues > 0 ? '#b45309' : '#0f172a', my: 0.5 }}>
+              {formatCurrency(stats.pendingDues, shop?.currency || 'INR')}
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#d97706', fontWeight: 600 }}>
+              Record payments →
+            </Typography>
+          </CardActionArea>
+        </Card>
+
+        <Card
+          elevation={0}
+          sx={{ borderRadius: 3, border: '1px solid #e2e8f0', bgcolor: '#ffffff' }}
+        >
+          <CardActionArea onClick={() => router.push('/products')} sx={{ p: 2.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+              PRODUCTS IN CATALOGUE
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, color: '#0f172a', my: 0.5 }}>
+              {stats.productCount}
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#7c3aed', fontWeight: 600 }}>
+              Manage products →
+            </Typography>
+          </CardActionArea>
+        </Card>
+
+        <Card
+          elevation={0}
+          sx={{ borderRadius: 3, border: '1px solid #e2e8f0', bgcolor: '#ffffff' }}
+        >
+          <CardActionArea onClick={() => router.push('/customers')} sx={{ p: 2.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+              CUSTOMERS
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, color: '#0f172a', my: 0.5 }}>
+              {stats.customerCount}
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#db2777', fontWeight: 600 }}>
+              Customer directory →
+            </Typography>
+          </CardActionArea>
+        </Card>
+      </Box>
+
+      {/* Core Metric Cards Grid */}
       <Box
         sx={{
           display: 'grid',
@@ -258,6 +414,50 @@ export default function DashboardPage() {
             </Typography>
           </CardActionArea>
         </Card>
+      </Box>
+
+      {/* Phase 2 Billing & Catalogue Section */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: '#0f172a', mb: 2 }}>
+          Phase 2: Billing & Catalogue
+        </Typography>
+
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(3, 1fr)' },
+            gap: 2.5,
+          }}
+        >
+          {phase2QuickLinks.map((link) => (
+            <Card
+              key={link.title}
+              elevation={0}
+              sx={{
+                borderRadius: 3,
+                border: '1px solid #e2e8f0',
+                bgcolor: '#ffffff',
+                transition: 'all 0.2s',
+                '&:hover': {
+                  borderColor: '#94a3b8',
+                  transform: 'translateY(-2px)',
+                },
+              }}
+            >
+              <CardActionArea onClick={() => router.push(link.href)} sx={{ p: 2.5, height: '100%' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+                  {link.icon}
+                  <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#0f172a' }}>
+                    {link.title}
+                  </Typography>
+                </Box>
+                <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.85rem' }}>
+                  {link.desc}
+                </Typography>
+              </CardActionArea>
+            </Card>
+          ))}
+        </Box>
       </Box>
 
       {/* Quick Launch Section */}

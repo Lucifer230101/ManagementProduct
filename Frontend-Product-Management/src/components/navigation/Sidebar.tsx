@@ -26,7 +26,10 @@ import {
   Settings as SettingsIcon,
   History as AuditIcon,
   ReceiptLong as BillingIcon,
+  Description as InvoicesIcon,
   Inventory2 as InventoryIcon,
+  ShoppingBag as ProductsIcon,
+  Category as CategoriesIcon,
   PersonPin as CustomersIcon,
   LocalShipping as SuppliersIcon,
   BarChart as ReportsIcon,
@@ -77,10 +80,16 @@ export default function Sidebar({ user, shopName, mobileOpen, onClose }: Sidebar
     { label: 'Audit Logs', href: '/audit', icon: <AuditIcon /> },
   ];
 
+  const phase2NavItems: NavItem[] = [
+    { label: 'Billing (POS)', href: '/billing', icon: <BillingIcon /> },
+    { label: 'Invoices & Payments', href: '/orders', icon: <InvoicesIcon /> },
+    { label: 'Products', href: '/products', icon: <ProductsIcon /> },
+    { label: 'Categories', href: '/categories', icon: <CategoriesIcon /> },
+    { label: 'Customers', href: '/customers', icon: <CustomersIcon /> },
+  ];
+
   const futureNavItems: NavItem[] = [
-    { label: 'Billing', href: '#', icon: <BillingIcon />, disabled: true, phaseChip: 'Phase 2' },
     { label: 'Inventory', href: '#', icon: <InventoryIcon />, disabled: true, phaseChip: 'Phase 3' },
-    { label: 'Customers', href: '#', icon: <CustomersIcon />, disabled: true, phaseChip: 'Phase 2' },
     { label: 'Suppliers', href: '#', icon: <SuppliersIcon />, disabled: true, phaseChip: 'Phase 3' },
     { label: 'Reports', href: '#', icon: <ReportsIcon />, disabled: true, phaseChip: 'Phase 4' },
   ];
@@ -144,6 +153,73 @@ export default function Sidebar({ user, shopName, mobileOpen, onClose }: Sidebar
         <List disablePadding>
           {coreNavItems.map((item) => {
             const isActive = pathname === item.href;
+            return (
+              <ListItem key={item.label} disablePadding sx={{ mb: 0.5 }}>
+                <ListItemButton
+                  onClick={() => {
+                    router.push(item.href);
+                    onClose();
+                  }}
+                  selected={isActive}
+                  sx={{
+                    borderRadius: 2,
+                    py: 1,
+                    px: 1.5,
+                    bgcolor: isActive ? '#f1f5f9' : 'transparent',
+                    color: isActive ? '#0f172a' : '#475569',
+                    '&:hover': {
+                      bgcolor: '#f8fafc',
+                      color: '#0f172a',
+                    },
+                    '&.Mui-selected': {
+                      bgcolor: '#e2e8f0',
+                      '&:hover': { bgcolor: '#cbd5e1' },
+                    },
+                  }}
+                >
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 36,
+                      color: isActive ? '#0f172a' : '#64748b',
+                    }}
+                  >
+                    {item.icon}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={
+                      <Typography sx={{ fontSize: '0.875rem', fontWeight: isActive ? 600 : 500 }}>
+                        {item.label}
+                      </Typography>
+                    }
+                  />
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
+        </List>
+
+        <Divider sx={{ my: 2, borderColor: '#f1f5f9' }} />
+
+        <Typography
+          variant="caption"
+          sx={{
+            px: 1.5,
+            mb: 1,
+            display: 'block',
+            fontWeight: 700,
+            color: '#94a3b8',
+            letterSpacing: '0.05em',
+            textTransform: 'uppercase',
+            fontSize: '0.7rem',
+          }}
+        >
+          Phase 2: Billing & Catalogue
+        </Typography>
+
+        <List disablePadding>
+          {phase2NavItems.map((item) => {
+            const isActive =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <ListItem key={item.label} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton

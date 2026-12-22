@@ -3,6 +3,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  categoryId?: string | null;
   category: string;
   stock: number;
   imageUrl?: string;
@@ -14,6 +15,8 @@ export interface Category {
   id: string;
   name: string;
   description?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface User {
@@ -108,4 +111,80 @@ export interface AuditLogItem {
   createdAt: string;
   userName?: string | null;
   userEmail?: string | null;
+}
+
+export interface Customer {
+  id: string;
+  shopId: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  address?: string | null;
+  creditLimit: number;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PaymentMethod = 'cash' | 'upi' | 'card' | 'split';
+export type PaymentStatus = 'paid' | 'partial' | 'unpaid';
+export type DiscountType = 'flat' | 'percent';
+
+export interface PaymentSplitBreakdown {
+  cash: number;
+  upi: number;
+  card: number;
+}
+
+export interface InvoicePaymentRecord {
+  id: string;
+  invoiceId: string;
+  amount: number;
+  method: PaymentMethod;
+  splitBreakdown?: PaymentSplitBreakdown;
+  reference?: string;
+  note?: string;
+  recordedBy: string;
+  recordedAt: string;
+}
+
+export interface InvoiceLineItem {
+  id: string;
+  productId?: string | null;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+  discountType: DiscountType;
+  discountValue: number;
+  discountAmount: number;
+  taxRate: number;
+  taxAmount: number;
+  lineTotal: number;
+}
+
+export interface Invoice {
+  id: string;
+  invoiceNumber: string;
+  shopId: string;
+  customerId?: string | null;
+  customerName: string;
+  customerPhone?: string | null;
+  customerAddress?: string | null;
+  items: InvoiceLineItem[];
+  subtotal: number;
+  itemDiscountTotal: number;
+  billDiscountType: DiscountType;
+  billDiscountValue: number;
+  billDiscountAmount: number;
+  taxTotal: number;
+  taxInclusive: boolean;
+  grandTotal: number;
+  amountPaid: number;
+  balanceDue: number;
+  paymentStatus: PaymentStatus;
+  payments: InvoicePaymentRecord[];
+  notes?: string;
+  cashierName: string;
+  isImmutable: true;
+  createdAt: string;
 }

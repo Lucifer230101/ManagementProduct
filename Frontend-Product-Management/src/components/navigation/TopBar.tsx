@@ -22,19 +22,28 @@ interface TopBarProps {
   onDrawerToggle: () => void;
 }
 
-const routeTitles: Record<string, string> = {
-  '/dashboard': 'Dashboard Overview',
-  '/employees': 'Employee Management',
-  '/users': 'User Accounts',
-  '/roles': 'Roles & Permissions',
-  '/modules': 'Module Configuration',
-  '/settings': 'Shop Settings',
-  '/audit': 'Audit Logs',
+const routeTitles: Record<string, { title: string; phase: string }> = {
+  '/dashboard': { title: 'Dashboard Overview', phase: 'Phase 1' },
+  '/employees': { title: 'Employee Management', phase: 'Phase 1' },
+  '/users': { title: 'User Accounts', phase: 'Phase 1' },
+  '/roles': { title: 'Roles & Permissions', phase: 'Phase 1' },
+  '/modules': { title: 'Module Configuration', phase: 'Phase 1' },
+  '/settings': { title: 'Shop Settings', phase: 'Phase 1' },
+  '/audit': { title: 'Audit Logs', phase: 'Phase 1' },
+  '/billing': { title: 'POS Billing & Checkout', phase: 'Phase 2' },
+  '/orders': { title: 'Invoices & Payments', phase: 'Phase 2' },
+  '/products': { title: 'Products Catalogue', phase: 'Phase 2' },
+  '/categories': { title: 'Product Categories', phase: 'Phase 2' },
+  '/customers': { title: 'Customers & Udhaar', phase: 'Phase 2' },
 };
 
 export default function TopBar({ user, shopName, currency, onDrawerToggle }: TopBarProps) {
   const pathname = usePathname();
-  const title = routeTitles[pathname] || 'Shop Billing & Management';
+  const matched =
+    routeTitles[pathname] ||
+    (pathname.startsWith('/products/')
+      ? { title: 'Product Details', phase: 'Phase 2' }
+      : { title: 'Shop Billing & Management', phase: 'Platform' });
 
   return (
     <AppBar
@@ -62,11 +71,11 @@ export default function TopBar({ user, shopName, currency, onDrawerToggle }: Top
 
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
-              {title}
+              {matched.title}
             </Typography>
             <Breadcrumbs aria-label="breadcrumb" sx={{ fontSize: '0.75rem', color: '#64748b' }}>
-              <span>Phase 1</span>
-              <span>{title}</span>
+              <span>{matched.phase}</span>
+              <span>{matched.title}</span>
             </Breadcrumbs>
           </Box>
         </Box>
